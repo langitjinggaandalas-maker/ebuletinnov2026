@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>E-Buletin Fraksi PKS Kota Padang Edisi November 2026</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #2c3e50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            font-family: sans-serif;
+            overflow: hidden;
+        }
+
+        /* Bagian Atas Tetap (Header + Bilah Tombol) */
+        #top-bar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 300;
+            background-color: rgba(20, 30, 40, 0.96);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(5px);
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* Judul Header Oranye */
+        #top-header {
+            width: 100%;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        #top-header span {
+            color: #ff7f00;
+            font-weight: bold;
+            font-size: clamp(12.5px, 3.3vw, 17px);
+            text-align: center;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Bilah Tombol di Bawah Header */
+        .controls {
+            width: 100%;
+            min-height: 46px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 5px 8px;
+            touch-action: manipulation;
+        }
+        button {
+            padding: 6px 12px;
+            font-size: 12.5px;
+            cursor: pointer;
+            background: #ecf0f1;
+            color: #2c3e50;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+            user-select: none;
+            white-space: nowrap;
+            min-height: 33px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button:hover {
+            background: #bdc3c7;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .zoom-badge {
+            color: #ecf0f1;
+            font-size: 12.5px;
+            font-weight: bold;
+            min-width: 42px;
+            text-align: center;
+        }
+
+        /* Tombol Melayang Menimpa Bagian Atas Halaman (Khusus Halaman Terakhir) */
+        #last-page-cta {
+            display: none;
+            position: fixed;
+            top: 98px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 255;
+            touch-action: manipulation;
+            animation: ctaFadeDown 0.25s ease-out;
+        }
+        @keyframes ctaFadeDown {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -8px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+        #last-page-cta a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 18px;
+            background: linear-gradient(135deg, #ff7f00 0%, #e06600 100%);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: clamp(12px, 3.1vw, 13.5px);
+            font-weight: bold;
+            letter-spacing: 0.25px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.48), 0 0 0 3px rgba(20, 30, 40, 0.5);
+            white-space: nowrap;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #last-page-cta a:hover {
+            filter: brightness(1.07);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58), 0 0 0 3px rgba(255, 127, 0, 0.35);
+        }
+        #last-page-cta a:active {
+            transform: scale(0.96);
+        }
+        #last-page-cta .cta-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.24);
+            font-size: 11px;
+        }
+
+        @media (max-width: 480px) {
+            .controls {
+                gap: 5px;
+                padding: 5px 4px;
+            }
+            button {
+                padding: 6px 9px;
+                font-size: 11.5px;
+            }
+            .zoom-badge {
+                font-size: 11.5px;
+                min-width: 36px;
+            }
+        }
+
+        #loading {
+            color: white;
+            font-size: 16px;
+            text-align: center;
+            padding: 0 20px;
+            margin-top: 110px;
+            line-height: 1.5;
+        }
+
+        /* Area pembungkus buku */
+        #zoom-wrapper {
+            display: none;
+            width: 100vw;
+            height: calc(100vh - 86px);
+            margin-top: 86px;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            padding: 8px;
+            touch-action: none;
+        }
+        #zoom-target {
+            width: 100%;
+            height: 100%;
+            transform-origin: center center;
+            transition: transform 0.14s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #zoom-target.no-transition {
+            transition: none;
+        }
+
+        /* Panggung 3D Buku Tunggal */
+        #book-stage {
+            position: relative;
+            perspective: 1800px;
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+            background-color: #ffffff;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+        .page-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            overflow: hidden;
+            backface-visibility: hidden;
+            will-change: transform;
+        }
+        .page-layer img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .page-shadow {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(to right, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.04) 25%, rgba(0,0,0,0) 60%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        /* Kotak indikator halaman di pojok kanan bawah */
+        #page-indicator-box {
+            display: none;
+            position: fixed;
+            right: 12px;
+            bottom: 14px;
+            background: rgba(20, 30, 40, 0.92);
+            color: #ecf0f1;
+            border: 1px solid rgba(255, 127, 0, 0.55);
+            border-radius: 6px;
+            padding: 6px 11px;
+            text-align: center;
+            font-size: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+            z-index: 250;
+            backdrop-filter: blur(4px);
+            user-select: none;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        #page-indicator-box:hover {
+            background: rgba(30, 44, 58, 0.98);
+        }
+        #page-indicator-box .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #bdc3c7;
+            margin-right: 4px;
+        }
+        #page-indicator-box .count {
+            font-weight: bold;
+            font-size: 13px;
+            color: #ff7f00;
+            white-space: nowrap;
+        }
+
+        /* Pop-up Lompat Halaman */
+        #jump-modal {
+            display: none;
+            position: fixed;
+            right: 12px;
+            bottom: 54px;
+            background: rgba(20, 30, 40, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            padding: 10px 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+            z-index: 260;
+            color: #ecf0f1;
+            font-size: 12px;
+            touch-action: manipulation;
+        }
+        #jump-modal-inner {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        #jump-input {
+            width: 58px;
+            padding: 5px 6px;
+            border-radius: 4px;
+            border: 1px solid #7f8c8d;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+        }
+        #jump-go-btn {
+            background: #ff7f00;
+            color: #fff;
+            padding: 5px 10px;
+            min-height: 28px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="top-bar-container">
+        <header id="top-header">
+            <span>E-Buletin Fraksi PKS Kota Padang Edisi November 2026</span>
+        </header>
+
+        <div class="controls" id="controls">
+            <button type="button" id="prev-btn" title="Halaman Sebelumnya">◀️ Kembali</button>
+            <button type="button" id="zoom-out-btn" title="Perkecil">➖</button>
+            <span class="zoom-badge" id="zoom-level-text">100%</span>
+            <button type="button" id="zoom-in-btn" title="Perbesar">➕</button>
+            <button type="button" id="zoom-reset-btn" title="Ukuran Normal">Reset</button>
+            <button type="button" id="next-btn" title="Halaman Berikutnya">Lanjut ▶️</button>
+        </div>
+    </div>
+
+    <!-- Tombol Tautan Melayang Menimpa Bagian Atas Halaman (Khusus Halaman Terakhir) -->
+    <div id="last-page-cta">
+        <a href="https://linktr.ee/fraksipks.padang" target="_blank" rel="noopener noreferrer">
+            <span class="cta-icon">↗</span>
+            <span>Kembali ke Landing Page Media Fraksi</span>
+        </a>
+    </div>
+
+    <div id="loading">Membuka E-Buletin Fraksi PKS Kota Padang Edisi I November 2026...</div>
+
+    <div id="page-indicator-box" title="Ketuk untuk melompat ke halaman tertentu">
+        <span class="label">Hal:</span>
+        <span class="count" id="page-status">1 / 20</span>
+    </div>
+
+    <div id="jump-modal">
+        <div id="jump-modal-inner">
+            <span>Ke Hal:</span>
+            <input type="number" id="jump-input" min="1" max="20" value="1">
+            <button type="button" id="jump-go-btn">Buka</button>
+        </div>
+    </div>
+
+    <div id="zoom-wrapper">
+        <div id="zoom-target">
+            <div id="book-stage">
+                <div class="page-layer" id="layer-base">
+                    <img id="img-base" alt="Halaman Dasar">
+                    <div class="page-shadow" id="shadow-base"></div>
+                </div>
+                <div class="page-layer" id="layer-flip">
+                    <img id="img-flip" alt="Halaman Aktif">
+                    <div class="page-shadow" id="shadow-flip"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const totalPagesCount = 20;
+        const imageFolder = 'pages';
+        const imagePrefix = 'hal-';
+        const imageExtension = '.webp';
+
+        let currentPage = 1;
+        let baseAspectRatio = 1.414;
+        let isAnimating = false;
+        const preloadedCache = new Map();
+
+        let currentScale = 1;
+        const minScale = 1;
+        const maxScale = 5.0;
+        const doubleTapZoomScale = 2.3;
+        let translateX = 0;
+        let translateY = 0;
+
+        let isPinching = false;
+        let pinchCooldownUntil = 0;
+
+        const topBarContainer = document.getElementById('top-bar-container');
+        const zoomWrapper = document.getElementById('zoom-wrapper');
+        const zoomTarget = document.getElementById('zoom-target');
+        const bookStage = document.getElementById('book-stage');
+        const layerBase = document.getElementById('layer-base');
+        const layerFlip = document.getElementById('layer-flip');
+        const imgBase = document.getElementById('img-base');
+        const imgFlip = document.getElementById('img-flip');
+        const shadowBase = document.getElementById('shadow-base');
+        const shadowFlip = document.getElementById('shadow-flip');
+
+        const lastPageCta = document.getElementById('last-page-cta');
+        const zoomLevelText = document.getElementById('zoom-level-text');
+        const pageIndicatorBox = document.getElementById('page-indicator-box');
+        const pageStatus = document.getElementById('page-status');
+        const jumpModal = document.getElementById('jump-modal');
+        const jumpInput = document.getElementById('jump-input');
+        const jumpGoBtn = document.getElementById('jump-go-btn');
+
+        function getPageUrl(pageNum) {
+            return `${imageFolder}/${imagePrefix}${pageNum}${imageExtension}`;
+        }
+
+        function preloadPage(pageNum) {
+            if (pageNum < 1 || pageNum > totalPagesCount) return;
+            if (!preloadedCache.has(pageNum)) {
+                const img = new Image();
+                img.src = getPageUrl(pageNum);
+                preloadedCache.set(pageNum, img);
+            }
+        }
+
+        function preloadNeighbors(pageNum) {
+            preloadPage(pageNum);
+            preloadPage(pageNum + 1);
+            preloadPage(pageNum + 2);
+            preloadPage(pageNum + 3);
+            preloadPage(pageNum - 1);
+            preloadPage(pageNum - 2);
+        }
+
+        function fitBookStage() {
+            const topHeight = topBarContainer.offsetHeight || 86;
+            zoomWrapper.style.marginTop = `${topHeight}px`;
+            zoomWrapper.style.height = `calc(100vh - ${topHeight}px)`;
+            lastPageCta.style.top = `${topHeight + 12}px`;
+
+            const availWidth = Math.max(240, zoomWrapper.clientWidth - 16);
+            const availHeight = Math.max(320, zoomWrapper.clientHeight - 16);
+
+            let stageHeight = availHeight;
+            let stageWidth = Math.round(stageHeight / baseAspectRatio);
+
+            if (stageWidth > availWidth) {
+                stageWidth = availWidth;
+                stageHeight = Math.round(stageWidth * baseAspectRatio);
+            }
+
+            bookStage.style.width = `${stageWidth}px`;
+            bookStage.style.height = `${stageHeight}px`;
+        }
+
+        function syncLastPageCtaVisibility() {
+            const shouldShow = currentPage === totalPagesCount && currentScale <= 1.01 && !isAnimating;
+            lastPageCta.style.display = shouldShow ? 'block' : 'none';
+        }
+
+        function clampPan() {
+            if (currentScale <= 1) {
+                translateX = 0;
+                translateY = 0;
+                return;
+            }
+            const maxOffsetX = (zoomWrapper.clientWidth * (currentScale - 1)) / 2 + 120;
+            const maxOffsetY = (zoomWrapper.clientHeight * (currentScale - 1)) / 2 + 120;
+            translateX = Math.max(-maxOffsetX, Math.min(maxOffsetX, translateX));
+            translateY = Math.max(-maxOffsetY, Math.min(maxOffsetY, translateY));
+        }
+
+        function applyTransform(instant = false) {
+            if (instant) {
+                zoomTarget.classList.add('no-transition');
+            } else {
+                zoomTarget.classList.remove('no-transition');
+            }
+
+            if (currentScale <= 1.01) {
+                currentScale = 1;
+                translateX = 0;
+                translateY = 0;
+            } else {
+                clampPan();
+            }
+            zoomTarget.style.transform = `translate(${translateX}px, ${translateY}px) scale(${currentScale})`;
+            zoomLevelText.innerText = `${Math.round(currentScale * 100)}%`;
+            syncLastPageCtaVisibility();
+        }
+
+        function zoomAtPoint(newScale, clientX, clientY, instant = false) {
+            const clampedScale = Math.min(maxScale, Math.max(minScale, newScale));
+            if (clampedScale <= 1.01) {
+                currentScale = 1;
+                translateX = 0;
+                translateY = 0;
+                applyTransform(instant);
+                return;
+            }
+
+            const rect = zoomWrapper.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const pointX = clientX - centerX;
+            const pointY = clientY - centerY;
+
+            const scaleRatio = clampedScale / currentScale;
+            translateX = pointX - (pointX - translateX) * scaleRatio;
+            translateY = pointY - (pointY - translateY) * scaleRatio;
+            currentScale = clampedScale;
+
+            applyTransform(instant);
+        }
+
+        function updateIndicator() {
+            pageStatus.innerText = `${currentPage} / ${totalPagesCount}`;
+            jumpInput.value = currentPage;
+            preloadNeighbors(currentPage);
+            syncLastPageCtaVisibility();
+        }
+
+        function resetLayersToCurrent() {
+            layerFlip.style.transition = 'none';
+            layerFlip.style.transformOrigin = 'left center';
+            layerFlip.style.transform = 'rotateY(0deg)';
+            layerFlip.style.zIndex = '2';
+            imgFlip.src = getPageUrl(currentPage);
+            shadowFlip.style.opacity = '0';
+
+            layerBase.style.transition = 'none';
+            layerBase.style.transform = 'none';
+            layerBase.style.zIndex = '1';
+            imgBase.src = getPageUrl(currentPage);
+            shadowBase.style.opacity = '0';
+        }
+
+        function flipToPage(targetPage) {
+            if (isAnimating) return;
+            const clampedTarget = Math.max(1, Math.min(totalPagesCount, targetPage));
+            if (clampedTarget === currentPage) return;
+
+            if (currentScale > 1.01) {
+                currentScale = 1;
+                applyTransform(true);
+            }
+
+            isAnimating = true;
+            syncLastPageCtaVisibility();
+            const isForward = clampedTarget > currentPage;
+            preloadNeighbors(clampedTarget);
+
+            if (isForward) {
+                imgBase.src = getPageUrl(clampedTarget);
+                shadowBase.style.opacity = '0.65';
+
+                layerFlip.style.transition = 'none';
+                layerFlip.style.transformOrigin = 'left center';
+                layerFlip.style.transform = 'rotateY(0deg)';
+                imgFlip.src = getPageUrl(currentPage);
+                shadowFlip.style.opacity = '0';
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        layerFlip.style.transition = 'transform 0.34s cubic-bezier(0.25, 0.8, 0.25, 1)';
+                        layerFlip.style.transform = 'rotateY(-95deg)';
+                        shadowFlip.style.opacity = '0.8';
+                        shadowBase.style.opacity = '0';
+                    });
+                });
+            } else {
+                imgBase.src = getPageUrl(currentPage);
+                shadowBase.style.opacity = '0';
+
+                layerFlip.style.transition = 'none';
+                layerFlip.style.transformOrigin = 'left center';
+                imgFlip.src = getPageUrl(clampedTarget);
+                layerFlip.style.transform = 'rotateY(-95deg)';
+                shadowFlip.style.opacity = '0.8';
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        layerFlip.style.transition = 'transform 0.34s cubic-bezier(0.25, 0.8, 0.25, 1)';
+                        layerFlip.style.transform = 'rotateY(0deg)';
+                        shadowFlip.style.opacity = '0';
+                        shadowBase.style.opacity = '0.5';
+                    });
+                });
+            }
+
+            setTimeout(() => {
+                currentPage = clampedTarget;
+                resetLayersToCurrent();
+                isAnimating = false;
+                updateIndicator();
+            }, 355);
+        }
+
+        document.getElementById('prev-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            flipToPage(currentPage - 1);
+        });
+
+        document.getElementById('next-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            flipToPage(currentPage + 1);
+        });
+
+        document.getElementById('zoom-in-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            currentScale = Math.min(maxScale, currentScale + 0.5);
+            applyTransform(false);
+        });
+
+        document.getElementById('zoom-out-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            currentScale = Math.max(minScale, currentScale - 0.5);
+            applyTransform(false);
+        });
+
+        document.getElementById('zoom-reset-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            currentScale = 1;
+            applyTransform(false);
+        });
+
+        pageIndicatorBox.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isVisible = jumpModal.style.display === 'block';
+            jumpModal.style.display = isVisible ? 'none' : 'block';
+            if (!isVisible) {
+                jumpInput.focus();
+                jumpInput.select();
+            }
+        });
+
+        function executeJumpPage() {
+            const target = parseInt(jumpInput.value, 10);
+            if (!isNaN(target) && target >= 1 && target <= totalPagesCount) {
+                jumpModal.style.display = 'none';
+                if (target !== currentPage) {
+                    flipToPage(target);
+                }
+            }
+        }
+
+        jumpGoBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            executeJumpPage();
+        });
+
+        jumpInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') executeJumpPage();
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement === jumpInput) return;
+            if (e.key === 'ArrowRight') flipToPage(currentPage + 1);
+            if (e.key === 'ArrowLeft') flipToPage(currentPage - 1);
+        });
+
+        window.addEventListener('resize', () => {
+            fitBookStage();
+        });
+
+        let initialPinchDistance = null;
+        let initialScale = 1;
+        let lastPinchCenter = { x: 0, y: 0 };
+
+        let isPanning = false;
+        let startPanX = 0;
+        let startPanY = 0;
+
+        let isSwiping = false;
+        let swipeDirection = 0;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+        let touchMoved = false;
+        let hadMultiTouch = false;
+
+        let lastTapTime = 0;
+        let lastTapX = 0;
+        let lastTapY = 0;
+
+        function getTouchDistance(touches) {
+            return Math.hypot(
+                touches[0].clientX - touches[1].clientX,
+                touches[0].clientY - touches[1].clientY
+            );
+        }
+
+        function getTouchMidpoint(touches) {
+            return {
+                x: (touches[0].clientX + touches[1].clientX) / 2,
+                y: (touches[0].clientY + touches[1].clientY) / 2
+            };
+        }
+
+        zoomWrapper.addEventListener('touchstart', (e) => {
+            if (jumpModal.style.display === 'block') {
+                jumpModal.style.display = 'none';
+            }
+
+            if (e.touches.length >= 2) {
+                if (isSwiping) {
+                    isSwiping = false;
+                    swipeDirection = 0;
+                    resetLayersToCurrent();
+                }
+                isPinching = true;
+                hadMultiTouch = true;
+                isPanning = false;
+                touchMoved = true;
+                initialPinchDistance = getTouchDistance(e.touches);
+                lastPinchCenter = getTouchMidpoint(e.touches);
+                initialScale = currentScale;
+                e.preventDefault();
+                return;
+            }
+
+            if (e.touches.length === 1) {
+                touchMoved = false;
+                hadMultiTouch = false;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+                touchStartTime = Date.now();
+
+                if (isPinching || Date.now() < pinchCooldownUntil) {
+                    e.preventDefault();
+                    return;
+                }
+
+                if (currentScale > 1.01) {
+                    isPanning = true;
+                    startPanX = touchStartX - translateX;
+                    startPanY = touchStartY - translateY;
+                } else {
+                    isPanning = false;
+                }
+            }
+        }, { passive: false });
+
+        zoomWrapper.addEventListener('touchmove', (e) => {
+            if (e.touches.length >= 2 || isPinching) {
+                touchMoved = true;
+                hadMultiTouch = true;
+                e.preventDefault();
+
+                if (e.touches.length >= 2 && initialPinchDistance !== null) {
+                    const currentDistance = getTouchDistance(e.touches);
+                    const currentMid = getTouchMidpoint(e.touches);
+                    const targetScale = initialScale * (currentDistance / initialPinchDistance);
+
+                    translateX += (currentMid.x - lastPinchCenter.x);
+                    translateY += (currentMid.y - lastPinchCenter.y);
+                    lastPinchCenter = currentMid;
+
+                    zoomAtPoint(targetScale, currentMid.x, currentMid.y, true);
+                }
+                return;
+            }
+
+            if (e.touches.length === 1) {
+                if (Date.now() < pinchCooldownUntil || isAnimating) {
+                    e.preventDefault();
+                    return;
+                }
+
+                const curX = e.touches[0].clientX;
+                const curY = e.touches[0].clientY;
+                const dx = curX - touchStartX;
+                const dy = curY - touchStartY;
+
+                if (Math.hypot(dx, dy) > 8) {
+                    touchMoved = true;
+                }
+
+                if (isPanning && currentScale > 1.01) {
+                    e.preventDefault();
+                    translateX = curX - startPanX;
+                    translateY = curY - startPanY;
+                    applyTransform(true);
+                    return;
+                }
+
+                if (currentScale <= 1.01 && !hadMultiTouch) {
+                    if (!isSwiping && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+                        if (dx < 0 && currentPage < totalPagesCount) {
+                            isSwiping = true;
+                            swipeDirection = 1;
+                            lastPageCta.style.display = 'none';
+                            imgBase.src = getPageUrl(currentPage + 1);
+                            imgFlip.src = getPageUrl(currentPage);
+                            layerFlip.style.transition = 'none';
+                            layerFlip.style.transformOrigin = 'left center';
+                        } else if (dx > 0 && currentPage > 1) {
+                            isSwiping = true;
+                            swipeDirection = -1;
+                            lastPageCta.style.display = 'none';
+                            imgBase.src = getPageUrl(currentPage);
+                            imgFlip.src = getPageUrl(currentPage - 1);
+                            layerFlip.style.transition = 'none';
+                            layerFlip.style.transformOrigin = 'left center';
+                        }
+                    }
+
+                    if (isSwiping) {
+                        e.preventDefault();
+                        const stageW = bookStage.clientWidth || 320;
+                        const progress = Math.min(1, Math.max(0, Math.abs(dx) / (stageW * 0.75)));
+
+                        if (swipeDirection === 1) {
+                            const angle = -95 * progress;
+                            layerFlip.style.transform = `rotateY(${angle}deg)`;
+                            shadowFlip.style.opacity = `${0.75 * progress}`;
+                            shadowBase.style.opacity = `${0.5 * (1 - progress)}`;
+                        } else if (swipeDirection === -1) {
+                            const angle = -95 * (1 - progress);
+                            layerFlip.style.transform = `rotateY(${angle}deg)`;
+                            shadowFlip.style.opacity = `${0.75 * (1 - progress)}`;
+                            shadowBase.style.opacity = `${0.4 * progress}`;
+                        }
+                    }
+                }
+            }
+        }, { passive: false });
+
+        zoomWrapper.addEventListener('touchend', (e) => {
+            if (isPinching) {
+                if (e.touches.length === 0) {
+                    isPinching = false;
+                    initialPinchDistance = null;
+                    pinchCooldownUntil = Date.now() + 320;
+                }
+                return;
+            }
+
+            if (e.touches.length === 0 && e.changedTouches.length === 1) {
+                const endX = e.changedTouches[0].clientX;
+                const endY = e.changedTouches[0].clientY;
+                const dx = endX - touchStartX;
+                const dy = endY - touchStartY;
+                const elapsed = Date.now() - touchStartTime;
+
+                if (isSwiping) {
+                    const dir = swipeDirection;
+                    isSwiping = false;
+                    swipeDirection = 0;
+
+                    const stageW = bookStage.clientWidth || 320;
+                    const isQuickFlick = elapsed < 260 && Math.abs(dx) > 35;
+                    const isFarEnough = Math.abs(dx) > stageW * 0.22;
+
+                    if (isQuickFlick || isFarEnough) {
+                        isAnimating = true;
+                        const targetPage = currentPage + dir;
+                        layerFlip.style.transition = 'transform 0.24s ease-out';
+                        layerFlip.style.transform = dir === 1 ? 'rotateY(-95deg)' : 'rotateY(0deg)';
+                        shadowFlip.style.opacity = dir === 1 ? '0.8' : '0';
+                        shadowBase.style.opacity = '0';
+
+                        setTimeout(() => {
+                            currentPage = targetPage;
+                            resetLayersToCurrent();
+                            isAnimating = false;
+                            updateIndicator();
+                        }, 250);
+                    } else {
+                        isAnimating = true;
+                        layerFlip.style.transition = 'transform 0.22s ease-out';
+                        layerFlip.style.transform = dir === 1 ? 'rotateY(0deg)' : 'rotateY(-95deg)';
+                        shadowFlip.style.opacity = dir === 1 ? '0' : '0.8';
+                        shadowBase.style.opacity = '0';
+
+                        setTimeout(() => {
+                            resetLayersToCurrent();
+                            isAnimating = false;
+                            syncLastPageCtaVisibility();
+                        }, 230);
+                    }
+                    isPanning = false;
+                    return;
+                }
+
+                if (!touchMoved && !hadMultiTouch) {
+                    const now = Date.now();
+                    const timeDiff = now - lastTapTime;
+                    const distDiff = Math.hypot(endX - lastTapX, endY - lastTapY);
+
+                    if (timeDiff > 40 && timeDiff < 320 && distDiff < 35) {
+                        e.preventDefault();
+                        if (currentScale > 1.05) {
+                            zoomAtPoint(1, endX, endY, false);
+                        } else {
+                            zoomAtPoint(doubleTapZoomScale, endX, endY, false);
+                        }
+                        lastTapTime = 0;
+                        isPanning = false;
+                        return;
+                    }
+                    lastTapTime = now;
+                    lastTapX = endX;
+                    lastTapY = endY;
+                }
+            }
+
+            if (e.touches.length === 0) {
+                isPanning = false;
+            }
+        });
+
+        zoomWrapper.addEventListener('touchcancel', () => {
+            if (isSwiping) {
+                isSwiping = false;
+                swipeDirection = 0;
+                resetLayersToCurrent();
+            }
+            isPinching = false;
+            isPanning = false;
+            hadMultiTouch = false;
+            initialPinchDistance = null;
+            pinchCooldownUntil = Date.now() + 320;
+            syncLastPageCtaVisibility();
+        });
+
+        zoomWrapper.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+            if (currentScale > 1.05) {
+                zoomAtPoint(1, e.clientX, e.clientY, false);
+            } else {
+                zoomAtPoint(doubleTapZoomScale, e.clientX, e.clientY, false);
+            }
+        });
+
+        zoomWrapper.addEventListener('mousedown', (e) => {
+            if (jumpModal.style.display === 'block') {
+                jumpModal.style.display = 'none';
+            }
+            if (currentScale > 1.01) {
+                isPanning = true;
+                startPanX = e.clientX - translateX;
+                startPanY = e.clientY - translateY;
+                zoomWrapper.style.cursor = 'grabbing';
+            }
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (isPanning && currentScale > 1.01) {
+                translateX = e.clientX - startPanX;
+                translateY = e.clientY - startPanY;
+                applyTransform(true);
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            isPanning = false;
+            zoomWrapper.style.cursor = 'default';
+        });
+
+        function initApp() {
+            jumpInput.max = totalPagesCount;
+            const probe = new Image();
+            probe.src = getPageUrl(1);
+
+            probe.onload = () => {
+                if (probe.naturalWidth && probe.naturalHeight) {
+                    baseAspectRatio = probe.naturalHeight / probe.naturalWidth;
+                }
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('controls').style.display = 'flex';
+                zoomWrapper.style.display = 'flex';
+                pageIndicatorBox.style.display = 'block';
+
+                fitBookStage();
+                resetLayersToCurrent();
+                updateIndicator();
+            };
+
+            probe.onerror = () => {
+                document.getElementById('loading').innerText =
+                    `Gagal memuat ${getPageUrl(1)}. Pastikan folder "${imageFolder}" dan file "${imagePrefix}1${imageExtension}" sudah tersedia di repositori.`;
+            };
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
